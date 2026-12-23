@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>A bouquet in bloom</title>
+ <style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+html,body{margin:0;min-height:100%;background:#090706}
+body{font-family:Georgia,"Times New Roman",serif;color:#f7e4df}
+.scene{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 12px 25px;background:radial-gradient(ellipse at 50% 42%,#382321 0,#1c1211 39%,#090706 78%)}
+.dust{position:absolute;inset:0;opacity:.35;pointer-events:none;background-image:radial-gradient(#e8b6a7 1px,transparent 1.5px),radial-gradient(#d59b91 1px,transparent 1.5px);background-size:113px 127px,173px 181px;background-position:12px 20px,72px 89px}
+header{z-index:3;font-size:clamp(15px,3vw,22px);letter-spacing:.15em;text-transform:lowercase;color:#f4d8d1;margin:0 0 -4px}
+header span,footer span{color:#e58da0}
+.bouquet-wrap{position:relative;width:min(96vw,620px);height:min(125vw,760px);max-height:76svh;z-index:2}
+#bouquet{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 20px 24px #0009)}
+#stems path{fill:none;stroke:url(#stem);stroke-linecap:round;stroke-width:8;stroke-dasharray:700;stroke-dashoffset:700;animation:growStem 1.7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--delay)}
+#stems .leaf{fill:url(#stem);stroke:#1d472f;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:0% 100%;animation:leafOpen .75s ease-out forwards;animation-delay:var(--leafdelay)}
+@keyframes growStem{to{stroke-dashoffset:0}}
+@keyframes leafOpen{from{opacity:0;transform:scale(.05) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.flower{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:flowerRise .9s cubic-bezier(.15,.8,.25,1) forwards;animation-delay:var(--delay)}
+@keyframes flowerRise{0%{opacity:0;transform:translateY(65px) scale(.1)}65%{opacity:1;transform:translateY(-8px) scale(1.08)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.bloom{transform-box:fill-box;transform-origin:50% 100%;animation:bloomOpen 1.25s cubic-bezier(.2,.85,.2,1) both;animation-delay:var(--delay)}
+@keyframes bloomOpen{0%{transform:scale(.16,.28)}55%{transform:scale(1.12,1.05)}100%{transform:scale(1,1)}}
+.outer-left,.outer-right{transform-box:fill-box;transform-origin:50% 100%;animation:petalSpread 1.25s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--delay)}
+.outer-left{--angle:-23deg}.outer-right{--angle:23deg}
+@keyframes petalSpread{0%{transform:rotate(0) scaleY(.25)}55%{transform:rotate(var(--angle)) scaleY(1.05)}100%{transform:rotate(var(--angle)) scaleY(1)}}
+#flowers .highlight{fill:none;stroke:#ffe1d9;stroke-width:3;opacity:.45;stroke-linecap:round}
+.wrap-back,.wrap-fold,.wrap-front,.wrap-band,.paper-crease,.bow{opacity:0}
+.wrap-back{fill:url(#paper);stroke:#e2c7a0;stroke-width:4;animation:paperAppear .9s ease 7.2s forwards}
+.wrap-fold{fill:url(#paperLight);stroke:#a58762;stroke-width:3;animation:paperAppear .8s ease 7.7s forwards}
+.wrap-fold.right{fill:#ad8d68}
+.wrap-front{fill:url(#paper);stroke:#e4cba7;stroke-width:4;animation:paperAppear .9s ease 8.2s forwards}
+.paper-crease{fill:none;stroke:#f2dfbd;stroke-width:4;opacity:0;animation:paperAppear .8s ease 8.6s forwards}
+.wrap-band{fill:#a98965;stroke:#e1c59d;stroke-width:3;animation:paperAppear .8s ease 9s forwards}
+.bow{transform-box:fill-box;transform-origin:50% 50%;animation:bowIn .8s cubic-bezier(.2,.8,.2,1) 9.3s both}
+@keyframes paperAppear{to{opacity:1}}
+@keyframes bowIn{from{opacity:0;transform:scale(.1)}to{opacity:1;transform:scale(1)}}
+.petal-field{position:absolute;inset:0;pointer-events:none;z-index:4}
+.petal{position:absolute;width:11px;height:17px;border-radius:80% 15% 75% 20%;background:linear-gradient(135deg,#ffd9d8,#c45b75);opacity:0;animation:fall var(--duration) linear var(--delay) infinite}
+@keyframes fall{0%{transform:translateY(-35px) rotate(0);opacity:0}12%{opacity:.85}88%{opacity:.65}100%{transform:translate(var(--drift),105svh) rotate(560deg);opacity:0}}
+footer{z-index:3;margin-top:-2px;color:#d7aaa5;font-size:clamp(13px,2.5vw,17px);letter-spacing:.08em;text-align:center}
+#replay{z-index:5;margin-top:13px;background:#251817;border:1px solid #79515a;border-radius:30px;color:#f2d8d2;padding:8px 17px;font:12px Georgia,serif;letter-spacing:.08em;cursor:pointer}
+#replay:hover{background:#42252c}
+@media(max-height:700px){.bouquet-wrap{max-height:68svh}}
+ </style>
+</head>
+<body>
+ <main class="scene">
+ <div class="dust"></div>
+ <div class="petals" id="petals"></div>
+ <header>made with love <span>■</span></header>
+ <section class="bouquet-wrap" aria-label="A bouquet of pink tulips blooming">
+ <svg id="bouquet" viewBox="0 0 720 900" role="img" aria-label="Pink tulips growing from stems and blooming into a bouquet">
+ <defs>
+ <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0" stop-color="#d9c29e"/>
+ <stop offset=".38" stop-color="#9b7957"/>
+ <stop offset=".7" stop-color="#c5a47b"/>
+ <stop offset="1" stop-color="#806344"/>
+ </linearGradient>
+ <linearGradient id="paperLight" x1="0" x2="1">
+ <stop stop-color="#f0dfbd"/><stop offset="1" stop-color="#ad8c65"/>
+ </linearGradient>
+ <linearGradient id="stem" x1="0" x2="1">
+ <stop stop-color="#183c2a"/><stop offset=".5" stop-color="#568050"/><stop offset="1" stop-color="#23482f"/>
+ </linearGradient>
+ <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+ <stop stop-color="#ffe0dc"/><stop offset=".3" stop-color="#f3a0a7"/><stop offset=".72" stop-color="#d7657f"/><stop offset="1" stop-color="#963b5b"/>
+ </linearGradient>
+ <linearGradient id="pinkDark" x1="0" x2="1" y1="0" y2="1">
+ <stop stop-color="#f5b0b2"/><stop offset="1" stop-color="#a94361"/>
+ </linearGradient>
+ <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%">
+ <feGaussianBlur stdDeviation="13"/>
+ </filter>
+ </defs>
+ <ellipse cx="360" cy="815" rx="175" ry="27" fill="#000" opacity=".65" filter="url(#softShadow)"/>
+ <g id="stems"></g>
+ <g id="flowers"></g>
+ <g id="wrapper">
+ <path class="wrap-back" fill="#b99a73" d="M105 455 Q360 570 615 455 L478 790 Q360 842 242 790Z"/>
+ <path class="wrap-fold left" fill="#d8c09a" d="M105 455 Q215 535 360 566 L242 790Z"/>
+ <path class="wrap-fold right" fill="#ad8d68" d="M615 455 Q505 535 360 566 L478 790Z"/>
+ <path class="wrap-front" fill="#b99a73" d="M150 488 Q360 610 570 488 L463 785 Q360 829 257 785Z"/>
+<path class="paper-crease" d="M151 490 Q258 590 360 615 Q462 590 569 490 M242 790 Q340 754 478 790"/>
+ <path class="wrap-band" fill="#a98965" d="M245 760 Q360 785 475 760 L463 798 Q360 830 257 798Z"/>
+ <g class="bow">
+ <path d="M358 756 C310 700 250 709 267 762 C281 804 333 788 360 770 C388 788 439 804 453 762 C470 709 410 700 358 756Z" fill="#d98598" stroke="#8f4358" stroke-width="6"/>
+ <path d="M350 770 L312 866 L363 837 L391 875 L373 767Z" fill="#c86f85" stroke="#8f4358" stroke-width="5"/>
+ <path d="M360 753 Q322 719 291 741 M360 753 Q398 719 429 741" fill="none" stroke="#f4bac1" stroke-width="5"/>
+ <ellipse cx="360" cy="770" rx="17" ry="14" fill="#efb0b9" stroke="#8f4358" stroke-width="4"/>
+ </g>
+ </g>
+ </svg>
+ </section>
+ <footer>and suddenly, a whole garden <span>✿</span></footer>
+ <button id="replay" type="button">■ replay bloom</button>
+ </main>
+ <script>
+const NS = "http://www.w3.org/2000/svg";
+const stemLayer = document.querySelector("#stems");
+const flowerLayer = document.querySelector("#flowers");
+const petalLayer = document.querySelector("#petals");
+// Each flower is planted at the base and grows up to its own place in the bouquet.
+// The spread of flower positions builds the rounded, full bouquet silhouette.
+const flowers = [
+ [360,155,1.08],[290,180,1.02],[430,185,1.02],[220,220,.98],[500,225,.98],
+ [155,285,.94],[275,285,1.02],[365,270,1.02],[455,290,.98],[565,300,.88],
+ [195,365,.91],[290,375,.98],[390,365,.98],[490,375,.91],
+ [245,445,.88],[350,445,.94],[455,445,.88],
+ [325,525,.82],[405,515,.82],[150,400,.82],[550,405,.82],
+ [235,310,.9],[415,315,.94],[330,235,.98]
+];
+function svg(tag, attrs={}) {
+ const node = document.createElementNS(NS, tag);
+ for (const [key,value] of Object.entries(attrs)) node.setAttribute(key, value);
+ return node;
+}
+function addTulip([x,y,scale], index, total) {
+ const baseX = 360 + (x-360)*.12;
+ const baseY = 665 + (index%3)*4;
+ const delay = 1.15 + index*.24;
+ const stem = svg("path", {
+ d:`M ${baseX} ${baseY} C ${baseX+(x-baseX)*.28-15} ${baseY-115}, ${x+(baseX-x)*.18+12} ${y+145}, ${x} ${y+18}`,
+ style:`--delay:${delay.toFixed(2)}s`
+ });
+ stemLayer.appendChild(stem);
+ // Two long leaves on alternating sides of each stem.
+ for (let j=0;j<2;j++) {
+ const side = (index+j)%2===0 ? -1 : 1;
+ const ly = baseY-95-j*62;
+ const lx = baseX+(x-baseX)*((j+1)*.24);
+ const leaf = svg("path", {
+ class:"leaf",
+ d:`M ${lx} ${ly} Q ${lx+side*70} ${ly-78} ${lx+side*105} ${ly-125} Q ${lx+side*95} ${ly-42} ${lx} ${ly}Z`,
+ style:`--leafdelay:${(delay+.45+j*.22).toFixed(2)}s`
+ });
+ stemLayer.appendChild(leaf);
+ }
+ const position = svg("g", {transform:`translate(${x} ${y}) scale(${scale})`});
+ const g = svg("g", {class:"flower", style:`--delay:${delay.toFixed(2)}s`});
+ const bloom = svg("g", {class:"bloom"});
+ // A cupped tulip has overlapping outer petals and a raised central petal.
+ bloom.appendChild(svg("path",{class:"outer-left",d:"M0 8 C-35 -3 -53 -38 -43 -82 C-37 -111 -15 -99 0 -69Z",fill:"url(#pinkDark)",stroke:"#a94d66","stroke-width":2}));
+ bloom.appendChild(svg("path",{class:"outer-right",d:"M0 8 C35 -3 53 -38 43 -82 C37 -111 15 -99 0 -69Z",fill:"url(#pinkDark)",stroke:"#a94d66","stroke-width":2}));
+ bloom.appendChild(svg("path",{d:"M-27 4 C-34 -44 -19 -101 0 -119 C19 -101 34 -44 27 4Z",fill:"url(#pink)",stroke:"#b44e69","stroke-width":2}));
+ bloom.appendChild(svg("path",{class:"highlight",d:"M-14 -35 Q-9 -76 0 -99 M12 -42 Q20 -72 19 -82"}));
+ bloom.appendChild(svg("path",{d:"M-28 0 Q0 13 28 0",fill:"none",stroke:"#a74762","stroke-width":3,opacity:.7}));
+ g.appendChild(bloom);
+ position.appendChild(g);
+ flowerLayer.appendChild(position);
+}
+function buildBouquet() {
+ stemLayer.innerHTML = "";
+ flowerLayer.innerHTML = "";
+ flowers.forEach((f,i)=>addTulip(f,i,flowers.length));
+}
+function makeFallingPetals() {
+ petalLayer.innerHTML = "";
+ for(let i=0;i<52;i++){
+ const p=document.createElement("span");
+ p.className="petal";
+ p.style.left=`${Math.random()*100}%`;
+ p.style.top=`${Math.random()*35}%`;
+ p.style.setProperty("--delay",`${Math.random()*9}s`);
+ p.style.setProperty("--duration",`${8+Math.random()*9}s`);
+ p.style.setProperty("--drift",`${-100+Math.random()*200}px`);
+ petalLayer.appendChild(p);
+ }
+}
+function replay() { buildBouquet();
+ const wrapper=document.querySelector("#wrapper");
+ wrapper.querySelectorAll("*").forEach(el=>{
+ el.style.animation="none";
+ void el.getBoundingClientRect();
+ el.style.animation="";
+ });
+}
+buildBouquet();
+makeFallingPetals();
+document.querySelector("#replay").addEventListener("click",replay);
+ </script>
+</body>
+</html>
